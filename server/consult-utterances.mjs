@@ -264,8 +264,7 @@ export const INTENT_SEEDS = [
       domain: [
         'google.com.br',
         'nubank.com.br',
-        'mamaevireidev.com.br',
-        'deidegraca.com.br',
+        'vydocode.com.br',
         'example.com',
       ],
     },
@@ -397,7 +396,7 @@ export const INTENT_SEEDS = [
     id: 'github',
     catalogId: 'cat_github',
     seeds: ['github {user}', 'perfil github {user}', 'gh {user}', '@{user} github'],
-    slots: { user: ['torvalds', 'matheusmongarde', 'vercel', 'openai'] },
+    slots: { user: ['torvalds', 'vercel', 'openai'] },
   },
   {
     id: 'wikipedia',

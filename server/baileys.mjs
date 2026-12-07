@@ -192,8 +192,14 @@ export function getWhatsAppStatus() {
 }
 
 export async function connectWhatsApp() {
-  if (status === 'connecting' || status === 'connected') {
+  // 'qr' também: clicar de novo em "Gerar QR Code" abria um segundo socket com a mesma sessão,
+  // e os dois brigavam (QR trocando sozinho, pareamento falhando).
+  if (status === 'connecting' || status === 'connected' || status === 'qr') {
     return getWhatsAppStatus();
+  }
+  if (sock) {
+    try { sock.end(undefined); } catch {}
+    sock = null;
   }
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   manualStop = false;
@@ -211,7 +217,7 @@ export async function connectWhatsApp() {
       version = undefined;
     }
 
-    sock = makeWASocket({
+    const current = makeWASocket({
       version,
       auth: state,
       printQRInTerminal: false,
@@ -219,10 +225,12 @@ export async function connectWhatsApp() {
       browser: ['ZapFlow OS', 'Chrome', '1.0.0'],
       syncFullHistory: false,
     });
+    sock = current;
 
-    sock.ev.on('creds.update', saveCreds);
+    current.ev.on('creds.update', saveCreds);
 
-    sock.ev.on('connection.update', async (update) => {
+    current.ev.on('connection.update', async (update) => {
+      if (sock !== current) return; // evento de um socket antigo: ignora
       const { connection, lastDisconnect, qr } = update;
       if (qr) {
         status = 'qr';
@@ -244,13 +252,18 @@ export async function connectWhatsApp() {
       }
       if (connection === 'close') {
         const code = lastDisconnect?.error?.output?.statusCode;
+        if (code !== DisconnectReason.restartRequired) {
+          console.warn(`[baileys] conexão fechada (código ${code ?? '?'}): ${lastDisconnect?.error?.message || 'sem detalhe'}`);
+        }
         const shouldReconnect = code !== DisconnectReason.loggedOut;
         status = 'disconnected';
         qrDataUrl = null;
         connectedUser = null;
         sock = null;
         if (code === DisconnectReason.loggedOut) {
-          lastError = 'Sessão desconectada no celular. Clique em Conectar para gerar novo QR.';
+          // Sessão inválida: apaga para o próximo clique gerar um QR limpo (antes ficava presa).
+          try { fs.rmSync(AUTH_DIR, { recursive: true, force: true }); } catch {}
+          lastError = 'Sessão desconectada no celular. Clique em Gerar QR Code para parear de novo.';
         } else if (shouldReconnect && !manualStop) {
           // 515 (restartRequired) é normal logo depois de ler o QR: reconecta sozinho.
           lastError = code === DisconnectReason.restartRequired ? null : `Conexão interrompida (código ${code || 'desconhecido'}). Reconectando…`;
@@ -261,12 +274,14 @@ export async function connectWhatsApp() {
       }
     });
 
-    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    current.ev.on('messages.upsert', async ({ messages, type }) => {
+      if (sock !== current) return;
       if (type !== 'notify' && type !== 'append') return;
       for (const m of messages) {
         if (!m.message) continue;
         const remoteJid = m.key.remoteJid || '';
-        if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast') continue;
+        // Ignora grupos (@g.us), status (@broadcast) e Canais/Newsletters (@newsletter)
+        if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid.endsWith('@broadcast') || remoteJid.endsWith('@newsletter')) continue;
 
         // Resposta digitada no celular (ou no WhatsApp Web) pelo atendente: entra na conversa como "human".
         // Só para quem já é contato do CRM: conversa pessoal do número não vira lead.
@@ -330,6 +345,7 @@ export async function connectWhatsApp() {
       }
     });
   } catch (err) {
+    console.error('[baileys] falha ao iniciar a conexão:', err?.message || err);
     status = 'disconnected';
     lastError = err.message;
   }

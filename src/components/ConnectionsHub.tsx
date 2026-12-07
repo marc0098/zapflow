@@ -1238,7 +1238,7 @@ export function ConnectionsHub({
               ) : (
                 <div className="sys-empty-card">
                   <strong>Nenhum agente conectado</strong>
-                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o ZapFlow.</p>
+                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o VydoFlow.</p>
                 </div>
               )}
 

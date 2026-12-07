@@ -396,7 +396,7 @@ export const PUBLIC_API_CATALOG = [
     category: 'Tech & Web',
     method: 'GET',
     url: 'https://api.github.com/users/{{input}}',
-    sampleInput: 'matheusmongarde',
+    sampleInput: 'vercel',
     description: 'Consulta bio, repositórios públicos e seguidores para recrutamento e prospecção tech.',
   },
   {

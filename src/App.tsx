@@ -197,7 +197,7 @@ const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: s
   catalog: { overline: 'Ofertas', title: 'Catálogo', subtitle: '' },
   meetings: { overline: 'Compromissos', title: 'Agenda', subtitle: '' },
   connections: { overline: 'Sistema', title: 'Configurações', subtitle: '' },
-  pedagio: { overline: 'Comunidade', title: 'Pedágio', subtitle: '' },
+  pedagio: { overline: 'Vydo code', title: 'Contato & Suporte', subtitle: '' },
 };
 
 /** Foto mandada pelo cliente chega borrada: ninguém é pego de surpresa por imagem imprópria na tela. */
@@ -458,7 +458,7 @@ export default function App() {
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast('O microfone só funciona com HTTPS. Acesse o VydoFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
       return;
     }
     try {
@@ -635,11 +635,11 @@ export default function App() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }),
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do ZapFlow com npm start e atualize a página.`);
+        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do VydoFlow com npm start e atualize a página.`);
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
-      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.');
+      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do VydoFlow e tente novamente.');
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
       showToast(`Skill ${enabled ? 'vinculada a' : 'removida de'} ${agent.name}`);
     } catch (error) {
@@ -777,8 +777,13 @@ export default function App() {
         ]);
         if (contactsRes.ok) {
           const contacts = await contactsRes.json();
-          if (Array.isArray(contacts))
+          if (Array.isArray(contacts)) {
             setData((prev) => (prev && JSON.stringify(prev.contacts) !== JSON.stringify(contacts) ? { ...prev, contacts } : prev));
+            if (contacts.length > 0 && (!cid || !contacts.some((c: { id: string }) => c.id === cid))) {
+              setSelectedContactId(contacts[0].id);
+              setMeetContactId(contacts[0].id);
+            }
+          }
         }
         if (msgsRes?.ok && cid === openContactRef.current) {
           const list = await msgsRes.json();
@@ -801,17 +806,20 @@ export default function App() {
     };
   }, [tab, authUser]);
 
+  // Status do WhatsApp ao vivo: o QR chega segundos depois do clique em "Gerar QR Code" e muda a cada
+  // ~20 s. Sem isso, a tela do onboarding (e qualquer aba fora de Conexões) nunca mostrava o QR.
+  const waPending = data?.whatsapp?.status === 'connecting' || data?.whatsapp?.status === 'qr';
   useEffect(() => {
-    if (tab !== 'connections') return;
+    if (!authUser || (tab !== 'connections' && !showOnboarding && !waPending)) return;
     const iv = setInterval(async () => {
       try {
         const r = await fetch('/api/whatsapp/status');
         const wa = await r.json();
         setData((prev) => (prev ? { ...prev, whatsapp: wa } : prev));
       } catch {}
-    }, 2500);
+    }, 2000);
     return () => clearInterval(iv);
-  }, [tab]);
+  }, [tab, showOnboarding, waPending, authUser]);
 
   const selectedContact = useMemo(
     () => data?.contacts.find((c) => c.id === selectedContactId) || null,
@@ -1095,14 +1103,14 @@ export default function App() {
             <div className="brand-left">
               <ZapFlowLogo
                 size={42}
-                title={sidebarMini ? 'Expandir menu' : 'ZapFlow OS'}
+                title={sidebarMini ? 'Expandir menu' : 'VydoFlow'}
                 onClick={() => sidebarMini && setSidebarMini(false)}
               />
               {!sidebarMini && (
                 <div style={{ minWidth: 0 }}>
-                  <div className="brand-sub">{data.companyProfile?.companyName || 'Operação local'}</div>
+                  <div className="brand-sub">{data.companyProfile?.companyName || 'Vydo code'}</div>
                   <div className="brand-word">
-                    ZapFlow <span className="brand-badge">PRO</span>
+                    VydoFlow <span className="brand-badge">PRO</span>
                   </div>
                 </div>
               )}
@@ -1322,22 +1330,15 @@ export default function App() {
             <button
               className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
               type="button"
-              title="Pedágio (100% Grátis)"
+              title="Contato / Suporte"
               onClick={() => {
                 setTab('pedagio');
               }}
             >
               <span className="sb-rail-ico">
-                <svg className="sb-cancela" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="2.5" y="9" width="4" height="12" rx="1.2" stroke="currentColor" strokeWidth="1.75" />
-                  <g className="sb-cancela-arm">
-                    <rect x="5" y="9.2" width="17" height="3.6" rx="1.8" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M10 9.4l1.6 3.2M14.5 9.4l1.6 3.2M19 9.4l1.6 3.2" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-                  </g>
-                  <circle cx="4.5" cy="11" r="1.4" fill="currentColor" />
-                </svg>
+                <MessageSquare size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Pedágio</span>}
+              {!sidebarMini && <span className="sb-rail-label">Contato / Suporte</span>}
             </button>
           </div>
 

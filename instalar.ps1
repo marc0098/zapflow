@@ -1,7 +1,7 @@
-# Instalador do ZapFlow OS (Windows).
+# Instalador do VydoFlow (Windows).
 # 1. Confere o Node.js: se não tiver, instala; se for antigo, atualiza (via winget).
 # 2. Instala as dependências e gera a interface.
-# Uso (PowerShell, dentro da pasta do ZapFlow):
+# Uso (PowerShell, dentro da pasta do VydoFlow):
 #   powershell -ExecutionPolicy Bypass -File instalar.ps1
 
 $ErrorActionPreference = 'Continue' # erros de comandos externos são conferidos pelo $LASTEXITCODE
@@ -15,7 +15,7 @@ function Falhou($titulo, [string[]]$linhas) {
   Write-Host "`nX $titulo" -ForegroundColor Red
   foreach ($l in $linhas) { Write-Host "  $l" }
   Write-Host "`n  Detalhes do erro ficaram em: $Log"
-  Write-Host "  Duvida? Manda esse arquivo no grupo: https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV`n"
+  Write-Host "  Suporte: https://vydocode.com.br`n"
   exit 1
 }
 function VersaoNode {
@@ -53,7 +53,7 @@ function InstalarNode($acao) {
 }
 
 Set-Location $PSScriptRoot
-Write-Host 'ZapFlow OS - instalador' -ForegroundColor White
+Write-Host 'VydoFlow - instalador' -ForegroundColor White
 
 # 1. Node.js
 Passo "Conferindo o Node.js (precisa do $Minimo ou mais novo)"
@@ -61,7 +61,7 @@ $atual = VersaoNode
 if ($atual -and $atual -ge $Minimo) {
   Ok "OK Node.js v$atual ja esta numa versao boa."
 } elseif ($atual) {
-  Aviso "Seu Node.js e o v$atual, antigo para o ZapFlow. Vou atualizar."
+  Aviso "Seu Node.js e o v$atual, antigo para o VydoFlow. Vou atualizar."
   InstalarNode 'atualizar'
 } else {
   Aviso 'Nao achei o Node.js. Vou instalar.'
@@ -80,5 +80,5 @@ if ($LASTEXITCODE -ne 0) { Falhou 'O build da interface falhou.' @('Rode o insta
 Ok 'OK Interface pronta.'
 
 Remove-Item $Log -ErrorAction SilentlyContinue
-Write-Host "`nOK ZapFlow instalado." -ForegroundColor Green
+Write-Host "`nOK VydoFlow instalado." -ForegroundColor Green
 Write-Host '  Para abrir: npm start e acesse http://127.0.0.1:4180'

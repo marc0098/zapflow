@@ -101,7 +101,7 @@ const KNOWN_BRANDS = {
     name: 'Korely',
     blurb:
       'Produto do Matheus: kit de sistemas (Barbearia, Pet shop e Estética) — pagamento único R$ 97.',
-    site: 'deidegraca.com.br',
+    site: 'vydocode.com.br',
     tags: ['SaaS', 'nicho local', 'pagamento único'],
   },
   notholy: {
@@ -1746,7 +1746,7 @@ const WELL_KNOWN_SITES = {
   x: 'x.com',
   tiktok: 'tiktok.com',
   notholy: 'notholy.com',
-  korely: 'deidegraca.com.br',
+  korely: 'vydocode.com.br',
 };
 
 function parseSiteQuestion(raw) {

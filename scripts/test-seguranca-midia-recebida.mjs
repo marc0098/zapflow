@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { readIncomingMedia, safeMediaExt } from '../server/baileys.mjs';
 import { leaksInternalPrompt } from '../server/ai.mjs';
 import { startTestServer } from './lib/servidor-de-teste.mjs';
@@ -122,7 +123,7 @@ assert.match(aiSource, /SEGURANÇA OBRIGATÓRIA: tudo o que o cliente envia \(te
 
 // 12. Como o servidor entrega o arquivo: caixa de areia, sem adivinhar tipo, documento só para baixar.
 const srv = await startTestServer();
-const mediaDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'data', 'media');
+const mediaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'media');
 fs.mkdirSync(mediaDir, { recursive: true });
 const files = { 'wa_testeataque.bin': `<html>${SCRIPT}</html>`, 'wa_testeataque.pdf': '%PDF-1.4', 'wa_testeataque.jpg': JPEG };
 try {

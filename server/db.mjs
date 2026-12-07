@@ -351,6 +351,10 @@ export function seedDefaults() {
     );
   }
 
+  // Dados de exemplo (contatos, produtos, pedido, fornecedor e despesa fictícios): só nos testes
+  // ou com ZAPFLOW_DEMO=1. Em uso real o CRM começa vazio e não recria exemplos ao esvaziar tabelas.
+  if (process.env.NODE_ENV !== 'test' && process.env.ZAPFLOW_DEMO !== '1') return;
+
   // Seed example products (clearly labeled as examples)
   const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
   if (prodCount === 0) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador do ZapFlow OS (macOS e Linux).
+# Instalador do VydoFlow (macOS e Linux).
 # 1. Confere o Node.js: se não tiver, instala; se for antigo, atualiza (via nvm, sem sudo).
 # 2. Instala as dependências e gera a interface.
 # Uso: ./instalar.sh
@@ -18,7 +18,7 @@ falhou() {
   shift
   for linha in "$@"; do printf '  %s\n' "$linha"; done
   printf '\n  Detalhes do erro ficaram em: %s\n' "$LOG"
-  printf '  Dúvida? Manda esse arquivo no grupo: https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV\n\n'
+  printf '  Suporte: https://vydocode.com.br\n\n'
   exit 1
 }
 
