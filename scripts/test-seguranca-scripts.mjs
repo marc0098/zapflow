@@ -9,6 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { startTestServer } from './lib/servidor-de-teste.mjs';
 
 const { api, stop, base } = await startTestServer();
@@ -50,10 +51,10 @@ try {
     for (const f of fs.readdirSync(d, { withFileTypes: true })) {
       const p = `${d}/${f.name}`;
       if (f.isDirectory()) varrer(p);
-      else if (/\.tsx?$/.test(f.name) && /dangerouslySetInnerHTML|\.innerHTML\s*=/.test(fs.readFileSync(p, 'utf8'))) crus.push(p.replace(/^.*\/src\//, 'src/'));
+      else if (/\.tsx?$/.test(f.name) && /dangerouslySetInnerHTML|\.innerHTML\s*=/.test(fs.readFileSync(p, 'utf8'))) crus.push(p.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/'));
     }
   };
-  varrer(new URL('../src', import.meta.url).pathname);
+  varrer(fileURLToPath(new URL('../src', import.meta.url)));
   assert.deepEqual(crus.sort(), ['src/components/ConsultChat.tsx', 'src/components/ProposalA4Editor.tsx'], 'HTML cru só onde já é filtrado');
   console.log('ok — segurança contra script: CSP sem inline, upload conferido pelo conteúdo, HTML da proposta filtrado');
 } finally {
