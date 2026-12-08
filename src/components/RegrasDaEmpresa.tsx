@@ -195,7 +195,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
                         {a.travado ? <><Lock size={13} /> Travada</> : <><LockOpen size={13} /> Travar</>}
                       </button>
                       {a.empresa !== null && !a.travado && (
-                        <button type="button" className="btn btn-quieto rdt-mini" onClick={() => salvar(a, null, false, 'Voltou ao padrão do ZapFlow.')} title="Tirar o padrão da empresa"><RotateCcw size={13} /></button>
+                        <button type="button" className="btn btn-quieto rdt-mini" onClick={() => salvar(a, null, false, 'Voltou ao padrão do VydoFlow.')} title="Tirar o padrão da empresa"><RotateCcw size={13} /></button>
                       )}
                     </div>
                   </li>

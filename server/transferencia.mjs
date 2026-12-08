@@ -1,6 +1,6 @@
 // Transferir a demanda de um cliente para outra unidade da mesma empresa (V2, Fase 2).
 //
-// Decisão do Matheus: "se for mais perto do cliente pode transferir a demanda".
+// Regra de transferência: se for mais perto do cliente pode transferir a demanda.
 // - O ZapFlow sugere a unidade mais perto (pelo mapa), mas quem transfere escolhe qualquer uma da empresa.
 // - A unidade de destino recebe o cliente com os dados, as notas internas e (se o ajuste deixar) a conversa.
 //   Se ela já tem esse telefone, junta no cliente que já existe, sem duplicar.

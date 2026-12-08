@@ -400,7 +400,7 @@ export const EXTRA_API_CATALOG = [
     category: 'Rastreamento & Origem',
     method: 'GET',
     url: 'https://api.agify.io/?name={{input}}&country_id=BR',
-    sampleInput: 'matheus',
+    sampleInput: 'vydocode',
     description: 'Estimativa demográfica pelo primeiro nome (segmentação leve de copy).',
   },
   {

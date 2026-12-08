@@ -66,7 +66,7 @@ const NOVIDADES: Novidade[] = [
     pose: 'feliz',
     fala: 'E fica do seu jeito!',
     titulo: 'Do jeito da sua empresa',
-    texto: 'Automações que agem sozinhas, campos próprios e o calendário da empresa. Você monta, o ZapFlow segue.',
+    texto: 'Automações que agem sozinhas, campos próprios e o calendário da empresa. Você monta, o VydoFlow segue.',
     foto: '/novidades/construtor.jpg',
     marca: [69, 13.6],
     rotulo: 'Construtor',
@@ -178,8 +178,8 @@ export function Novidades() {
           <header className="nv-topo">
             <span className="nv-marca">
               <Mascote pose="normal" tamanho={26} seguirMouse={false} />
-              <b>ZapFlow</b>
-              <span>Novidades de dezembro</span>
+              <b>VydoFlow</b>
+              <span>Novidades</span>
             </span>
             <button type="button" className="nv-pular" onClick={() => fechar(false)}>
               Pular
@@ -274,7 +274,7 @@ function Janela({ n, i }: { n: Novidade; i: number }) {
         <i />
         <i />
         <i />
-        <span>zapflow</span>
+        <span>vydoflow</span>
       </div>
       <div className="nv-tela" ref={caixa}>
         <div className="nv-foto" style={{ transform: `translateY(${-desce}px)` }}>

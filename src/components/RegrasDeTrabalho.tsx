@@ -21,7 +21,7 @@ type Ajuste = {
 type Resposta = { ajustes: Ajuste[]; podeEmpresa: boolean; empresaNaCentral?: boolean };
 
 const mostra = (a: Ajuste, v: number | boolean | null) => (v === null ? '—' : a.tipo === 'sim_nao' ? (v ? 'Sim' : 'Não') : `${v}${a.unidadeMedida ? ` ${a.unidadeMedida}` : ''}`);
-const ORIGEM = { padrao: 'padrão do ZapFlow', empresa: 'definido pela empresa', unidade: 'ajustado nesta unidade' };
+const ORIGEM = { padrao: 'padrão do VydoFlow', empresa: 'definido pela empresa', unidade: 'ajustado nesta unidade' };
 
 export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void }) {
   const [r, setR] = useState<Resposta | null>(null);

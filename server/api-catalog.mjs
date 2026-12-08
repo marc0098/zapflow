@@ -298,7 +298,7 @@ export const PUBLIC_API_CATALOG = [
     category: 'Governo & Licitações',
     method: 'GET',
     url: 'https://servicodados.ibge.gov.br/api/v2/censos/nomes/{{input}}',
-    sampleInput: 'matheus',
+    sampleInput: 'vydocode',
     description: 'Estatísticas censitárias oficiais do IBGE sobre frequência de nomes por década no Brasil.',
   },
 

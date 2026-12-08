@@ -101,7 +101,7 @@ const KNOWN_BRANDS = {
   korely: {
     name: 'Korely',
     blurb:
-      'Produto do Matheus: kit de sistemas (Barbearia, Pet shop e Estética) — pagamento único R$ 97.',
+      'Produto de demonstração: kit de sistemas (Barbearia, Pet shop e Estética) — pagamento único R$ 97.',
     site: 'vydocode.com.br',
     tags: ['SaaS', 'nicho local', 'pagamento único'],
   },
@@ -1110,7 +1110,7 @@ const ROUTES = [
         .replace(/.*(nome|nomes|frequencia|ibge)\s*/i, '')
         .replace(/[?:]/g, '')
         .trim()
-        .split(/\s+/)[0] || 'matheus',
+        .split(/\s+/)[0] || 'marcelo',
     format: (r) => summarizeJson(r.json),
     title: 'Frequência de nomes (IBGE)',
   },

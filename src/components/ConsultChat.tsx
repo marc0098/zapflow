@@ -1580,7 +1580,7 @@ export function ConsultChat({
               <ZapFlowLogo size={88} hero title="ZapFlow Consulta" />
               <p className="zf-hello">{greetingLine()}</p>
               <h2>
-                Como o ZapFlow pode <em>consultar</em> agora?
+                Como o VydoFlow pode <em>consultar</em> agora?
               </h2>
               <p className="zf-hero-sub">
                 Pergunta aberta — a Consulta interpreta, cruza CRM, financeiro, catálogo e APIs públicas e responde com evidência.

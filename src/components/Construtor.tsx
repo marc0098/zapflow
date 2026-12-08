@@ -14,7 +14,7 @@ export function Construtor({ onToast }: { onToast?: (m: string) => void }) {
     <div className="rdt ctr">
       <div className="cab-cabeca">
         <p className="prc-explica">
-          Monte o ZapFlow do jeito da sua empresa: <strong>automações</strong> que agem sozinhas, <strong>campos</strong> com o que vocês precisam anotar e o <strong>calendário</strong> que os prazos respeitam.
+          Monte o VydoFlow do jeito da sua empresa: <strong>automações</strong> que agem sozinhas, <strong>campos</strong> com o que vocês precisam anotar e o <strong>calendário</strong> que os prazos respeitam.
         </p>
         <div className="segmentado" role="tablist" aria-label="Construtor">
           <button type="button" role="tab" aria-selected={aba === 'regras'} className={aba === 'regras' ? 'active' : ''} onClick={() => setAba('regras')}><Zap size={14} /> Automações</button>
