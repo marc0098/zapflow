@@ -23765,3 +23765,86 @@ button.gst-num:hover { border-color: var(--tinta-3); }
   font-size: 12px;
   color: #b45309;
 }
+
+/* ==========================================================================
+   Trava de licença (instância suspensa/vencida)
+   ========================================================================== */
+.licenca-card {
+  max-width: 520px;
+}
+.licenca-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 6px 0 14px;
+}
+.licenca-head h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.licenca-head p {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.licenca-icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--fundo);
+  color: var(--tinta-1);
+}
+.licenca-datas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--fundo);
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+.licenca-datas span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.licenca-datas b {
+  color: var(--tinta-1);
+}
+.licenca-aviso {
+  color: #e2b04a;
+  font-weight: 600;
+}
+.licenca-dados {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--linha);
+  border-radius: 10px;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.licenca-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.licenca-acoes .btn {
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  .licenca-acoes .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

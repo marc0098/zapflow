@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { db, getSetting, setSetting, uid } from './db.mjs';
 import { redeDb, migrarLoginParaRede, ehDono, ID_UNIDADE_PRINCIPAL } from './rede.mjs';
 import { registrarAuditoria } from './auditoria.mjs';
+import { getLicenseStatus } from './license-guard.mjs';
 
 const SESSION_COOKIE = 'zapflow_sid';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -412,6 +413,8 @@ const PUBLIC_API_PATHS = new Set([
   '/api/auth/setup',
   '/api/auth/login',
   '/api/auth/logout',
+  '/api/license/status',
+  '/api/license/recheck',
   '/api/whatsapp/webhook',
   '/api/integrations/google-calendar/callback',
 ]);
@@ -498,6 +501,8 @@ export function registerAuthRoutes(app) {
         https: isHttpsRequest(req),
         sessionsCount,
       },
+      // Só é bloqueante quando a instância tem VYDO_LICENSE_KEY configurada.
+      license: getLicenseStatus(),
     });
   });
 

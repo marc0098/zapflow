@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { getSetting, setSetting, comUnidade } from './db.mjs';
+import { isLicenseAllowed } from './license-guard.mjs';
 import { getDecryptedConnectionConfig } from './garimpo-system.mjs';
 import { getWhatsAppStatus } from './baileys.mjs';
 import {
@@ -49,6 +50,10 @@ export function getActiveWhatsAppProvider() {
 }
 
 export async function sendWhatsAppTextUnified(phone, text, opts = {}) {
+  // Licença suspensa/vencida: nenhuma automação sai pelo WhatsApp.
+  // O envio manual também está bloqueado porque a API responde 402.
+  if (!isLicenseAllowed()) return { sent: false, reason: 'Licença suspensa ou vencida.' };
+
   const digits = cleanDigits(phone);
   if (!digits || !text) return { sent: false, reason: 'Telefone ou mensagem vazios.' };
 

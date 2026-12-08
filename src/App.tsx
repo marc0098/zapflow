@@ -93,6 +93,7 @@ import { OnboardingWizard } from './components/OnboardingWizard';
 import { AutoReplyPanel } from './components/AutoReplyPanel';
 import { TextoWhatsapp, Selo, EtiquetaAutomatica, EtiquetaIa, rotuloDia, mesmoDia, hora as horaWa } from './components/WhatsAppChat';
 import { AuthGate, type AuthUser } from './components/AuthGate';
+import { LicenseGate, type LicenseStatus } from './components/LicenseGate';
 import { RedeSwitcher } from './components/RedeSwitcher';
 import { RedeModule } from './components/RedeModule';
 import { CentralMultiempresa, EscolhaEntrada } from './components/CentralMultiempresa';
@@ -321,6 +322,7 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authInitialized, setAuthInitialized] = useState(true);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [license, setLicense] = useState<LicenseStatus | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStart, setOnboardingStart] = useState<'perfil' | 'whatsapp'>('perfil');
   const [data, setData] = useState<BootstrapData | null>(null);
@@ -1092,6 +1094,8 @@ export default function App() {
         const st = await res.json();
         if (!active) return;
         setAuthInitialized(Boolean(st.initialized));
+        // Sem VYDO_LICENSE_KEY o servidor devolve enabled=false e nada é bloqueado.
+        if (st.license && typeof st.license.allowed === 'boolean') setLicense(st.license as LicenseStatus);
         // Conta nova que ainda não terminou os primeiros passos vê a primeira conta; quem atualizou
         // vê as novidades. As duas são tela inteira antes do painel.
         const verPrimeiraConta = new URLSearchParams(window.location.search).get('preview') === 'primeira-conta';
@@ -1116,6 +1120,28 @@ export default function App() {
       loadBootstrap();
     }
   }, [authUser]);
+
+  // Instância licenciada: confere a licença de tempos em tempos para a tela
+  // bloquear sozinha quando a suspensão for aplicada no painel do site.
+  useEffect(() => {
+    if (!license?.enabled) return;
+    let active = true;
+    const iv = window.setInterval(async () => {
+      try {
+        const res = await fetch('/api/auth/status');
+        const st = await res.json();
+        if (active && st?.license && typeof st.license.allowed === 'boolean') {
+          setLicense(st.license as LicenseStatus);
+        }
+      } catch {
+        // Sem rede: mantém o último estado (o servidor já tem a tolerância de 24h).
+      }
+    }, 5 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(iv);
+    };
+  }, [license?.enabled]);
 
   const handleLogout = async () => {
     try {
@@ -1514,6 +1540,12 @@ export default function App() {
   const previewInstalacao = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === 'instalacao';
   if (previewInstalacao) {
     return <AuthGate preview initialized={false} onAuthenticated={() => window.location.assign('/')} />;
+  }
+
+  // Licença suspensa/vencida: bloqueia o painel inteiro. Dados e histórico
+  // continuam no banco; nada é apagado.
+  if (license?.enabled && !license.allowed) {
+    return <LicenseGate status={license} onChange={setLicense} />;
   }
 
   if (!authUser) {

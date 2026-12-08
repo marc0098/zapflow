@@ -79,6 +79,7 @@ import {
   getActiveWhatsAppProvider,
 } from './whatsapp-dispatcher.mjs';
 import { handleMcpRequest, MCP_TOOLS } from './mcp.mjs';
+import { licenseGuardMiddleware, registerLicenseRoutes, startLicenseGuard } from './license-guard.mjs';
 import { generatePixCharge } from './pix.mjs';
 import { AUDIO_DIR, getVoiceConfig, getVoiceStudioStatus, synthesizeSpeech } from './voice.mjs';
 import { PUBLIC_API_CATALOG, enrichApiCatalog, getPublicApiAuditSummary } from './api-catalog.mjs';
@@ -139,7 +140,11 @@ const captureTrackingBody = (req, _res, buffer) => {
 };
 app.use(manterUnidade(express.json({ limit: '10mb', verify: captureTrackingBody })));
 registerAuthRoutes(app);
+// Status e recheck da licença precisam funcionar antes (e sem) login.
+registerLicenseRoutes(app);
 app.use(requireAuthMiddleware);
+// Licença suspensa/vencida: só auth, health e as rotas da própria licença passam.
+app.use(licenseGuardMiddleware);
 // "Ver como": a requisição passa a ser da pessoa vista (só leitura). Antes da escolha da unidade.
 app.use(verComoMiddleware);
 // Depois do login: a pessoa só fica numa unidade que ela pode abrir.
@@ -1950,6 +1955,8 @@ app.use((error, _req, res, _next) => {
 
 const HOST = process.env.HOST || '0.0.0.0';
 fecharBoot();
+// Confere a licença agora e a cada 5 min. Sem VYDO_LICENSE_KEY, é no-op.
+startLicenseGuard();
 app.listen(PORT, HOST, () => {
   console.log(`[ZapFlow OS] rodando em http://127.0.0.1:${PORT} (bind ${HOST})`);
   console.log(`[ZapFlow OS] MCP server em http://127.0.0.1:${PORT}/mcp`);

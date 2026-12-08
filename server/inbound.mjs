@@ -3,6 +3,7 @@
 // (palavra-chave, boas-vindas, fora do horário) e, se nada bater, a IA.
 import { db, getSetting, setSetting, uid, unidadeAtualId, naUnidade } from './db.mjs';
 import { processIncomingMessage } from './ai.mjs';
+import { isLicenseAllowed } from './license-guard.mjs';
 
 const FUSO = 'America/Sao_Paulo';
 
@@ -324,6 +325,10 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
       console.error('[inbound] aviso de mensagem nova:', err?.message || err);
     }
   }
+
+  // Licença suspensa/vencida: a mensagem continua sendo salva (dado do cliente),
+  // mas regras, IA e respostas automáticas ficam paradas até regularizar.
+  if (!isLicenseAllowed()) return { contactId: contact.id, skipped: true, licenseBlocked: true };
 
   // O cliente respondeu algo que o sistema perguntou (aprovação, aceite, nota): registra antes de qualquer automação.
   // Vale mesmo com um atendente na conversa: é a decisão do cliente, não uma conversa.

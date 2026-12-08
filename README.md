@@ -139,6 +139,17 @@ O servidor usa `HOST=0.0.0.0` por padrão e a porta `4180`. Para alterar:
 HOST=0.0.0.0 PORT=4180 npm start
 ```
 
+### Licença da instância (opcional)
+
+Instalações vendidas rodam com uma chave de licença que o site da Vydo Code valida. A instância que **não** define `VYDO_LICENSE_KEY` roda livre (é o caso do ambiente do próprio dono, como `crm.vydocode.com.br`).
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `VYDO_LICENSE_KEY` | vazio | Chave `vf_live_...` emitida no painel do site. Sem ela, a trava fica desligada. |
+| `VYDO_LICENSE_URL` | `http://vydo-code:3000/api/vydoflow/license` | Endereço interno do site na rede do Docker. Não é exposto à internet. |
+
+A verificação acontece na subida e a cada 5 minutos. Se a licença estiver suspensa ou vencida, o painel mostra a tela de bloqueio e a API responde **402**; o recebimento de mensagens continua salvando conversas, mas regras, IA e automações param. Nada é apagado. Se o servidor de licença ficar fora do ar, a última validação positiva vale por **24 horas** para não derrubar cliente em dia. O socket do Docker nunca é exposto: o site só responde à consulta de licença pelo nome interno do container.
+
 ### Num servidor (VPS), use um domínio com HTTPS
 
 Abrir o VydoFlow por `http://IP-do-servidor:4180` funciona para dar uma olhada, mas o navegador bloqueia algumas coisas fora do HTTPS:
